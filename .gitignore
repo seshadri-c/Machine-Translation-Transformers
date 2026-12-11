@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
-*.py~
 .DS_Store
-venv/
 .venv/
-mt_venv/
+runs/
+/data/multi30k/
+checkpoints/*.pt
+checkpoints_staged/*.pt
