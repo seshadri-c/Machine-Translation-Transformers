@@ -1,0 +1,92 @@
+{
+ "ckpt": "small_s4",
+ "config": "small",
+ "seed": 4,
+ "best_epoch": 40,
+ "beam": 5,
+ "beam_alpha_chosen_on_val": 0.6,
+ "val": {
+  "greedy": {
+   "bleu": 42.65,
+   "chrf": 62.09,
+   "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+   "sacrebleu_version": "2.4.3"
+  },
+  "beam5_alpha0.0": {
+   "bleu": 42.84,
+   "chrf": 62.1,
+   "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+   "sacrebleu_version": "2.4.3"
+  },
+  "beam5_alpha0.6": {
+   "bleu": 43.18,
+   "chrf": 62.43,
+   "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+   "sacrebleu_version": "2.4.3"
+  },
+  "beam5_alpha1.0": {
+   "bleu": 43.16,
+   "chrf": 62.48,
+   "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+   "sacrebleu_version": "2.4.3"
+  }
+ },
+ "test": {
+  "test_2016_flickr": {
+   "greedy": {
+    "bleu": 41.62,
+    "chrf": 61.07,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   },
+   "beam5": {
+    "bleu": 42.6,
+    "chrf": 61.88,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   }
+  },
+  "test_2017_flickr": {
+   "greedy": {
+    "bleu": 36.71,
+    "chrf": 58.81,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   },
+   "beam5": {
+    "bleu": 38.67,
+    "chrf": 59.57,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   }
+  },
+  "test_2018_flickr": {
+   "greedy": {
+    "bleu": 34.29,
+    "chrf": 55.38,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   },
+   "beam5": {
+    "bleu": 35.26,
+    "chrf": 56.08,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   }
+  },
+  "test_2017_mscoco": {
+   "greedy": {
+    "bleu": 28.41,
+    "chrf": 52.02,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   },
+   "beam5": {
+    "bleu": 29.86,
+    "chrf": 53.08,
+    "signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3",
+    "sacrebleu_version": "2.4.3"
+   }
+  }
+ }
+}

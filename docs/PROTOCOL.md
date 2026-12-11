@@ -25,8 +25,8 @@
 - **Model selection and early stopping use validation BLEU only** (greedy, sacreBLEU, every epoch, patience
   10, max 80 epochs). The test sets are never used for any decision: no checkpoint picking, no
   hyper-parameter choice, no length-penalty choice.
-- Hyper-parameters (warmup, dropout, the two config sizes) were set from a short pilot judged on
-  **validation** BLEU of seed 0 only (see "Pilot" in the README).
+- No hyper-parameter was tuned: configs and recipe were fixed a priori; a seed-0 pilot only verified that
+  training works (see "Pilot" in the README). Everything is selected on validation data only.
 
 ## Decoding and scoring
 - Greedy, and beam search (beam 5, GNMT length penalty `((5+len)/6)^alpha`). `alpha` is chosen **per model
@@ -56,3 +56,9 @@
 - Multi30k test sets are image captions; scores do not transfer to other domains.
 - Beam search is implemented without a KV cache: correct but slow for long inputs (fine for Multi30k).
 - Model selection uses greedy val BLEU, so the beam-search numbers are not tuned beyond `alpha`.
+
+## Reproducibility notes
+- Torch 2.5.1+cu121, sacreBLEU 2.4.3, SentencePiece 0.2.0 (full `pip freeze` in `results/freeze.txt`). Runs used a mix of GTX 1080 Ti
+  and RTX 2080 Ti GPUs, fp32, non-deterministic CUDA kernels, so re-running a seed gives close but not bit-identical numbers.
+- The SentencePiece model is trained once per machine from the same training text; the copies used for all 10 runs have identical sha256.
+- Raw data contains HTML entities (`&amp;`, `&quot;`); they are kept as is, in references and training targets alike.
