@@ -41,25 +41,27 @@ label_smoothing.py, loss_backprop.py, optimizer.py, training_setup.py   loss, ba
 train.py                      training / validation loop with checkpointing
 inference.py                  greedy-decoding translation and BLEU helper
 toy_example.py, real_world_example.py   copy-task and torchtext examples
-script1.sh                    SLURM-style job script used to launch train.py
+script1.sh                    minimal launcher for train.py (add your own scheduler directives / env activation)
 data/multi30k/                Multi30k archives and extracted text
-output.txt, op_file.txt       raw training logs; outputs/ sample output folder
+output.txt, op_file.txt       raw training logs (machine paths/job identifiers replaced by <path>, <node>, <id>)
+outputs/                      folder where train.py writes per-epoch sample translations (kept via .gitkeep)
 requirements.txt              pinned dependencies (Python 3.5 era: torch 1.5.1, torchtext 0.6.0, spaCy 2.3.5)
 docs/                         figure used in this README
 ```
 
 ## How to run
 
-Inferred from `requirements.txt`, `script1.sh` and the scripts (no README existed before):
+Inferred from `requirements.txt` and the scripts:
 
 ```bash
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt      # includes the spaCy de/en models listed there
+mkdir -p checkpoints outputs         # checkpoints/ is where train.py saves; outputs/ holds sample translations
 python train.py                      # trains on data/multi30k/uncompressed_data
 ```
 
-`train.py` writes checkpoints to a directory hard-coded in `training_testing()`; change it to a local path before running. `make_data_ready.py` re-downloads the Multi30k archives if they are missing.
-
+`train.py` and `inference.py` save/load checkpoints in `./checkpoints/`, a relative placeholder (`checkpoint_dir` in `training_testing()` / `main()`); change it if you want them elsewhere. `make_data_ready.py` re-downloads the Multi30k archives if they are missing.
+The original runs used a cluster and a different directory; those machine-specific paths were removed from the code and from the committed logs, so the logs show `<path>` where a directory used to be.
 ## Report and slides
 
 This repository has no separate report or slides; the logs (`output.txt`, `op_file.txt`) are the only experiment records.

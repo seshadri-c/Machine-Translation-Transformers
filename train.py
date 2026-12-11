@@ -126,7 +126,7 @@ def test_epoch(epoch,valid_loader, model, criterion, dict_train_en_word_int, dic
 		
 def	training_testing(train_loader, val_loader, model, criterion, model_opt, num_epochs, dict_train_de_word_int, dict_train_de_int_word, dict_train_en_word_int, dict_train_en_int_word):
 	
-	checkpoint_dir = "/ssd_scratch/cvit/seshadri_c/temp/checkpoints/"
+	checkpoint_dir = "./checkpoints/"
 	for epoch in range(num_epochs):
 		
 		checkpoint_path = checkpoint_dir + "checkpoint_latest.pt"

@@ -38,7 +38,7 @@ def main():
 	dict_train_de_word_int, dict_train_de_int_word = make_vocab(train_de, language="de")
 	dict_train_en_word_int, dict_train_en_int_word = make_vocab(train_en, language="en")
 	
-	checkpoint_dir = "/ssd_scratch/cvit/seshadri_c/temp/checkpoints/"
+	checkpoint_dir = "./checkpoints/"
 	checkpoint_path = checkpoint_dir + "checkpoint_latest.pt"
 	
  	#Model made only with Train Vocab data	

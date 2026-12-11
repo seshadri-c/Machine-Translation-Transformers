@@ -1,13 +1,8 @@
 #!/bin/bash
-#SBATCH -A seshadri_c
-#SBATCH -c 10
-#SBATCH --gres=gpu:1
-#SBATCH --mem-per-cpu=2G
-#SBATCH --time=4-00:00:00
-#SBATCH --output=op_file.txt
-#SBATCH --nodelist=gnode55
+# Example launcher for train.py. Add your own scheduler/resource directives
+# (account, partition, GPUs, memory, time limit) if you run this on a cluster.
 
-source ~/home/projects/TEST/env_test/bin/activate
+# Activate your own Python environment first, e.g.:
+# source /path/to/your/env/bin/activate
 
 python train.py
-

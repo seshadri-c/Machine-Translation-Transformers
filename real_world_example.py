@@ -78,7 +78,7 @@ class MyIterator(data.Iterator):
 		        #provided to the Iterator constructor overrides the sort_key
 		        #attribute of the Dataset, or defers to it if None.
 		        
-		        #EXPLAINING THE batch_size_fn19seshadri97
+		        #EXPLAINING THE batch_size_fn
 		        
 				#batch_size_fn: Function of three arguments (new example to add, current
 				#count of examples in the batch, and current effective batch size)
