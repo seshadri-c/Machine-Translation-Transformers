@@ -80,3 +80,7 @@ Multi30k (Elliott et al., 2016) is not stored in this repository; `scripts/downl
 ## References
 
 Vaswani et al., *Attention Is All You Need*, 2017. Elliott et al., *Multi30K: Multilingual English-German Image Descriptions*, 2016. Post, *A Call for Clarity in Reporting BLEU Scores* (sacreBLEU), 2018. Wu et al., *Google's NMT System*, 2016 (length penalty). Rush, *The Annotated Transformer*.
+
+## Licence
+
+Code: MIT (see [LICENSE](LICENSE)). Datasets and pretrained models used here keep their own licences; no dataset is redistributed. Trained weights follow the terms of the data they were trained on (see the checkpoint cards).
