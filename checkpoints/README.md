@@ -4,8 +4,8 @@ Weights are **not** committed (see `.gitignore`); download links will be added a
 
 | File | Size | sha256 | Config | Seed | Best epoch | Test-2016 BLEU greedy / beam-5 | Download |
 |---|---|---|---|---|---|---|---|
-| `mt-transformer-base-seed2.pt` | 194 MB | `e20ce0b0b4bce62c9850e274c1a2618878157b8027a6a427b25e7229b073235e` | base | 2 | 41 | 38.73 / 38.99 | TBD-after-upload |
-| `mt-transformer-small-seed2.pt` | 31 MB | `0f453ca2f1412e5a87a314ca457c9a83af72972895d4773864c39efb0edfba6c` | small | 2 | 40 | 41.25 / 42.16 | TBD-after-upload |
+| `mt-transformer-base-seed2.pt` | 194 MB | `e20ce0b0b4bce62c9850e274c1a2618878157b8027a6a427b25e7229b073235e` | base | 2 | 41 | 38.73 / 38.99 | [release](https://github.com/seshadri-c/Machine-Translation-Transformers/releases/tag/v2.0-checkpoints) |
+| `mt-transformer-small-seed2.pt` | 31 MB | `0f453ca2f1412e5a87a314ca457c9a83af72972895d4773864c39efb0edfba6c` | small | 2 | 40 | 41.25 / 42.16 | [release](https://github.com/seshadri-c/Machine-Translation-Transformers/releases/tag/v2.0-checkpoints) |
 
 Selection rule: for each config the seed with the highest **validation** beam-5 BLEU (never the test score). The seed-to-seed spread, which is the honest uncertainty, is in `results/RESULTS.md`.
 

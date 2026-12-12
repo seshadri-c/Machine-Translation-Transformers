@@ -71,7 +71,7 @@ legacy/           the original 2020 code, data archives and logs (unchanged)
 
 ## Checkpoints
 
-See [`checkpoints/README.md`](checkpoints/README.md) for file names, sizes, sha256 and the model card. Download links: TBD-after-upload.
+See [`checkpoints/README.md`](checkpoints/README.md) for file names, sizes, sha256 and the model card. Download links: hash only (not uploaded).
 
 ## Data and licence notes
 
