@@ -25,6 +25,8 @@ sacreBLEU signature: `nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3
 
 Sample translations, including failure cases: [`docs/SAMPLES.md`](docs/SAMPLES.md).
 
+Technical report (PDF): [`docs/REPORT.pdf`](docs/REPORT.pdf).
+
 ## Pilot and hyper-parameters
 
 Nothing was tuned. The two configurations (the original 6x512 architecture and a smaller one) and the training recipe (label smoothing 0.1, Noam with 2000 warm-up steps, batch 128, dropout 0.1 / 0.3) were fixed before the main runs. A seed-0 pilot of each config only checked that training and validation BLEU behave sensibly (it reached ~41 greedy val BLEU for `small`; the `base` pilot was stopped after a few epochs because the main runs replace it). No hyper-parameter was changed afterwards, and no decision ever used a test set.

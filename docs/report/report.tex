@@ -1,0 +1,132 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,graphicx,hyperref,enumitem,microtype}
+\setlist{itemsep=2pt,topsep=3pt}
+\title{Machine Translation with Transformers (German$\to$English, Multi30k):\\A Corrected, Measured Re-evaluation}
+\author{The authors}
+\date{Technical report accompanying the repository}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report the first measured evaluation of a from-scratch PyTorch Transformer encoder--decoder for German$\to$English translation on Multi30k. The 2020 version of this repository never recorded a BLEU score and contained several bugs that make its logs unreliable. The rewritten code fixes these, uses a joint 8k SentencePiece BPE vocabulary trained on the training split only, and selects models on validation BLEU only. Over five seeds per configuration, the smaller model (3 layers, $d{=}256$, 7.6M parameters) reaches $42.32 \pm 0.23$ sacreBLEU (beam 5) on the Flickr 2016 test set, about 3 BLEU above the original-size model (6 layers, $d{=}512$, 48.2M parameters; $39.36 \pm 0.52$). We document the protocol, the 2020 defects, and the limitations, including one disclosed pilot-checkpoint smoke test.
+\end{abstract}
+
+\section{Introduction}
+This repository began in 2020 as an implementation of the Transformer of Vaswani et al.\ following the Annotated Transformer. Its logs contained empty or zero BLEU fields, so it supported no quantitative claim. This report documents the rewritten version (\texttt{mt\_transformer/}), which implements attention, positional encoding, feed-forward blocks, label smoothing, the Noam schedule, greedy decoding and beam search directly, without \texttt{nn.Transformer} or torchtext. The original code is kept unchanged under \texttt{legacy/}. All numbers below are taken from the repository's \texttt{README.md}, \texttt{docs/PROTOCOL.md}, \texttt{results/RESULTS.md} and \texttt{checkpoints/README.md}; no experiment was rerun for this report.
+
+\section{Method}
+\paragraph{Architecture.} A pre-norm encoder--decoder Transformer with tied source/target embeddings and output projection (possible because the vocabulary is joint). Two configurations were fixed before the main runs:
+\begin{itemize}
+\item \texttt{base}: the 2020 architecture, 6 layers, $d_\text{model}{=}512$, 8 heads, $d_\text{ff}{=}2048$, dropout 0.1, 48.2M parameters.
+\item \texttt{small}: 3 layers, $d_\text{model}{=}256$, 4 heads, $d_\text{ff}{=}1024$, dropout 0.3, 7.6M parameters.
+\end{itemize}
+\paragraph{Training.} Label smoothing 0.1 (KL to the smoothed distribution), Adam ($\beta=(0.9,0.98)$, $\epsilon=10^{-9}$) with the Noam schedule (2000 warm-up steps, factor 1.0), batch of 128 sentences, gradient clipping 1.0, fp32. Five seeds (0--4) per configuration; seeds change initialisation, dropout and data order. Validation BLEU (greedy, sacreBLEU) is computed every epoch; early stopping has patience 10 and a maximum of 80 epochs.
+\paragraph{Decoding.} Greedy decoding and beam search (beam 5) with the GNMT length penalty $((5+\text{len})/6)^{\alpha}$. The value $\alpha$ is chosen per model on validation BLEU from $\{0, 0.6, 1.0\}$ and applied unchanged to all test sets. Beam search has no KV cache; it is correct but slow on long inputs.
+
+\section{Data and Corrected Protocol}
+\paragraph{Data.} Multi30k task 1 (German$\to$English), standard splits from the official repository: train 29,000, validation 1,014, and as the main test set the 2016 Flickr test (1,000 sentences). Additional test sets are reported separately: 2017 Flickr (1,000), 2018 Flickr (1,071) and 2017 MSCOCO (461; out-of-domain captions). Data are downloaded by a script, line counts are asserted, and nothing is committed. Text is cased and untokenised. Raw data contain HTML entities (\texttt{\&amp;}, \texttt{\&quot;}); they are kept as is in references and training targets alike.
+\paragraph{Subwords.} One joint SentencePiece BPE model with 8,000 pieces, trained on the training split only (German plus English). Validation and test text never enter vocabulary building. Training pairs longer than 100 subwords are dropped (none are removed in practice). This replaces the 2020 word-level spaCy~2/torchtext vocabularies (19,212 and 10,838 types), which map every unseen word to an unknown token.
+\paragraph{Selection discipline.} Model selection and early stopping use validation BLEU only. No test set is used for checkpoint picking, hyper-parameter choice or length-penalty choice. No hyper-parameter was tuned: both configurations and the training recipe were fixed a priori.
+\paragraph{Scoring.} sacreBLEU 2.4.3 with defaults on detokenised, cased output against one raw reference; signature \texttt{nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3}. chrF is also reported in \texttt{results/RESULTS.md}. We report mean $\pm$ sample standard deviation (ddof${=}1$) over the five seeds. These numbers are not comparable with papers that report \texttt{multi-bleu.perl} BLEU on tokenised text.
+
+\section{Results}
+Table~\ref{tab:main} gives test BLEU. Validation beam-5 BLEU is $43.26 \pm 0.22$ for \texttt{small} and $40.05 \pm 0.42$ for \texttt{base} (validation greedy: $42.62 \pm 0.41$ and $39.16 \pm 0.44$).
+
+\begin{table}[h]
+\centering
+\caption{sacreBLEU, mean $\pm$ std over 5 seeds (0--4). Flickr 2016 is the main test set; MSCOCO 2017 is out of domain.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Config & Decoding & Flickr 2016 & Flickr 2017 & Flickr 2018 & MSCOCO 2017\\
+\midrule
+\texttt{small} (7.6M) & greedy & 41.34 $\pm$ 0.31 & 37.42 $\pm$ 0.76 & 33.95 $\pm$ 0.34 & 28.75 $\pm$ 0.46\\
+ & beam 5 & \textbf{42.32 $\pm$ 0.23} & \textbf{38.60 $\pm$ 0.43} & \textbf{34.78 $\pm$ 0.34} & \textbf{29.86 $\pm$ 0.62}\\
+\texttt{base} (48.2M) & greedy & 38.54 $\pm$ 0.51 & 33.36 $\pm$ 0.88 & 29.62 $\pm$ 0.61 & 25.54 $\pm$ 1.10\\
+ & beam 5 & 39.36 $\pm$ 0.52 & 35.16 $\pm$ 0.54 & 31.01 $\pm$ 0.53 & 27.33 $\pm$ 0.66\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{chrF, mean $\pm$ std over 5 seeds.}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Config & Decoding & Flickr 2016 & Flickr 2017 & Flickr 2018 & MSCOCO 2017\\
+\midrule
+\texttt{small} & greedy & 60.88 $\pm$ 0.19 & 58.92 $\pm$ 0.22 & 55.19 $\pm$ 0.28 & 52.43 $\pm$ 0.48\\
+ & beam 5 & 61.68 $\pm$ 0.15 & 59.61 $\pm$ 0.29 & 55.85 $\pm$ 0.23 & 53.03 $\pm$ 0.36\\
+\texttt{base} & greedy & 58.31 $\pm$ 0.66 & 55.19 $\pm$ 0.65 & 51.57 $\pm$ 0.70 & 49.17 $\pm$ 0.97\\
+ & beam 5 & 59.10 $\pm$ 0.57 & 56.13 $\pm$ 0.75 & 52.56 $\pm$ 0.70 & 50.29 $\pm$ 0.64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Per-seed results on Flickr 2016: best epoch (by validation), validation beam-5 BLEU, chosen $\alpha$, test BLEU greedy / beam 5.}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Config & Seed & Best epoch & Val beam-5 & $\alpha$ & Test greedy & Test beam 5\\
+\midrule
+\texttt{small} & 0 & 38 & 43.21 & 1.0 & 41.52 & 42.40\\
+ & 1 & 47 & 43.37 & 1.0 & 40.84 & 42.02\\
+ & 2 & 40 & 43.57 & 1.0 & 41.25 & 42.16\\
+ & 3 & 52 & 42.99 & 1.0 & 41.45 & 42.43\\
+ & 4 & 40 & 43.18 & 0.6 & 41.62 & 42.60\\
+\midrule
+\texttt{base} & 0 & 11 & 39.56 & 1.0 & 37.86 & 38.78\\
+ & 1 & 20 & 39.85 & 1.0 & 38.98 & 40.06\\
+ & 2 & 41 & 40.57 & 1.0 & 38.73 & 38.99\\
+ & 3 & 15 & 39.87 & 1.0 & 38.16 & 39.29\\
+ & 4 & 13 & 40.38 & 1.0 & 38.98 & 39.68\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Observations.} (i) Beam search adds roughly 0.8 to 1.8 BLEU over greedy decoding. (ii) The smaller model beats the original-size model by about 3 BLEU on the main test set, well outside seed noise. The repository attributes this to overfitting of the 48M-parameter model on only 29k sentence pairs after about 12 epochs (validation loss rises; Figure~\ref{fig:curves}), while selecting on validation BLEU keeps it from degrading. Note that the best epochs of the \texttt{base} runs vary widely (11 to 41), so the picture is not uniform. (iii) Scores fall on the out-of-domain MSCOCO set for both models. (iv) The alpha chosen on validation was 1.0 for 9 of 10 models; 1.0 is the largest value in the grid, so a wider grid might help slightly.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../training_curves.png}
+\caption{Training curves from the repository (\texttt{docs/training\_curves.png}).}
+\label{fig:curves}
+\end{figure}
+
+\paragraph{Released checkpoints.} For each config the seed with the highest validation beam-5 BLEU was chosen as the release candidate (never the test score); both are seed~2. Their Flickr 2016 BLEU (greedy / beam 5) is 38.73 / 38.99 for \texttt{base} and 41.25 / 42.16 for \texttt{small}. Individual seeds are a single draw; the seed-to-seed spread in Tables above is the honest uncertainty.
+
+\section{What Was Wrong in the 2020 Version}
+As documented in \texttt{docs/PROTOCOL.md}, all of the following were fixed in the rewrite:
+\begin{enumerate}
+\item No BLEU was ever recorded (fields empty or 0.0), so the 2020 repository supports no quantitative claim.
+\item All text was upper-cased; the vocabulary came from the upper-cased training set while validation and test text were not. This also distorts BLEU against cased references.
+\item Unknown words were mapped to index 2, which is also the padding index.
+\item The last line of the train/validation files was dropped (\texttt{[:-1]}), and the dataset class returned only the first 10 pairs (\texttt{files[:10]}, apparently a leftover debugging slice); as committed, training would have seen 10 sentences.
+\item \texttt{F.dropout} in attention had no \texttt{training} flag, so attention dropout stayed active at inference.
+\item The loss was normalised by target length instead of the number of real tokens, and the validation loop passed a truthy flag that made it run backward passes.
+\item Evaluation used \texttt{torchtext.data.metrics.bleu\_score} on upper-cased, spaCy-tokenised text with greedy decoding, which is not a standard, comparable metric.
+\item torchtext, spaCy~2 and torch~1.5 were dropped; the code is now a package with unit tests (attention against \texttt{torch.nn.MultiheadAttention}, masks, label smoothing, Noam schedule, a copy task, beam equals greedy in the trivial case).
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}
+\item Image-caption domain only; single reference per sentence, so differences below about 0.5 BLEU are within seed noise.
+\item Only 29k training pairs, so rare words, names and long sentences are error-prone (failure cases are in \texttt{docs/SAMPLES.md}).
+\item Model selection uses greedy validation BLEU, so beam-search numbers are not tuned beyond $\alpha$, whose grid may be too narrow.
+\item The HTML entities in the data are reproduced by the model (e.g.\ \texttt{Texas A\&amp;M}), which costs a little BLEU on affected sentences; they are left as in the official data.
+\item Runs used a mix of two GPU types in fp32 with non-deterministic CUDA kernels, so re-running a seed gives close but not bit-identical numbers.
+\item \textbf{Pilot disclosure.} A seed-0 pilot of each config only checked that training behaves sensibly (about 41 greedy validation BLEU for \texttt{small}; the \texttt{base} pilot was stopped after a few epochs). No hyper-parameter was changed afterwards. The test set was never used for any decision, but a 10-epoch smoke test of the evaluation script on a pilot checkpoint did print its test scores once; that checkpoint is not part of the reported results.
+\item Beam search has no KV cache. The code licence (MIT) covers the code only; Multi30k is CC BY-NC-SA 4.0 per its repository (Flickr30k descriptions carry their own terms), so released weights should be treated as research-use only.
+\end{itemize}
+
+\section{Reproducibility}
+The \texttt{README.md} contains the full quickstart: environment setup (Python 3.10, torch 2.5.1 with CUDA 12.1 wheels, pinned in \texttt{requirements.txt}; sacreBLEU 2.4.3, SentencePiece 0.2.0; full freeze in \texttt{results/freeze.txt}), data download, unit tests, training, evaluation, a queue script for all seeds, and \texttt{scripts/aggregate.py}, which regenerates \texttt{results/RESULTS.md}. Per-run evaluation JSONs (with the sacreBLEU signature), per-epoch training logs and all hypotheses are under \texttt{results/}. Checkpoint file names, sizes, SHA-256 hashes and a model card are in \texttt{checkpoints/README.md}; weights are distributed through a repository release and can be verified against \texttt{checkpoints/SHA256SUMS}. The SentencePiece model is trained once per machine from the same training text; the copies used for all 10 runs have identical hashes.
+
+\paragraph{References.} Vaswani et al., \emph{Attention Is All You Need}, 2017. Elliott et al., \emph{Multi30K: Multilingual English-German Image Descriptions}, 2016. Post, \emph{A Call for Clarity in Reporting BLEU Scores}, 2018. Wu et al., \emph{Google's Neural Machine Translation System}, 2016. Rush, \emph{The Annotated Transformer}.
+\end{document}

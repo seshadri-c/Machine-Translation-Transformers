@@ -6,3 +6,7 @@ runs/
 /data/multi30k/
 checkpoints/*.pt
 checkpoints_staged/*.pt
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/*.pdf
